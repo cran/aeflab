@@ -1,0 +1,37 @@
+Package: aeflab
+Type: Package
+Title: Analytics for Satellite Embedding Fields
+Version: 0.1.0
+Authors@R: 
+    person("Yusuf", "Eminoğlu", email = "geospacephilo@gmail.com",
+           role = c("aut", "cre", "cph"),
+           comment = c(ORCID = "0009-0005-6000-2934"))
+Description: Analytics for annual satellite embedding fields such as the
+    'AlphaEarth Foundations' product (Brown et al. 2025) <doi:10.48550/arXiv.2507.22291>,
+    written in base R: de-quantisation of the stored 8-bit values, principal
+    component analysis, example-based similarity search, automatic thresholds,
+    spherical k-means with model selection indices, few-label classifiers, spatial
+    block cross-validation, the area of applicability of Meyer and Pebesma (2021)
+    <doi:10.1111/2041-210X.13650>, change between years, polygon embeddings and the
+    design-based accuracy and area estimator of Olofsson et al. (2014)
+    <doi:10.1016/j.rse.2014.02.015>. The functions reproduce the analytic core of a
+    'QGIS' plugin, including its seeded random draws through a port of the 'NumPy'
+    'PCG64' generator.
+License: GPL (>= 2)
+URL: https://gitlab.com/geophilo1/aeflab,
+        https://geophilo1.gitlab.io/aeflab/
+Depends: R (>= 4.1.0)
+Imports: stats
+Suggests: knitr, rmarkdown, terra, testthat (>= 3.0.0)
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+Encoding: UTF-8
+Language: en-GB
+Config/roxygen2/version: 8.1.1
+NeedsCompilation: no
+Packaged: 2026-11-19 20:37:23 UTC; YE
+Author: Yusuf Eminoğlu [aut, cre, cph] (ORCID:
+    <https://orcid.org/0009-0005-6000-2934>)
+Maintainer: Yusuf Eminoğlu <geospacephilo@gmail.com>
+Repository: CRAN
+Date/Publication: 2026-12-12 11:40:15 UTC

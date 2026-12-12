@@ -1,0 +1,60 @@
+test_that("spherical k-means reproduces the plugin's labels for the same seed", {
+  X <- fx("clu_X")
+  fit <- spherical_kmeans(X, 4, seed = 42, n_init = 4)
+  expect_identical(fit$labels, as.integer(fxv("clu_labels")) + 1L)
+  expect_equal(fit$objective, fxv("clu_obj"), tolerance = 1e-6)
+  expect_equal(fit$history, fxv("clu_hist"), tolerance = 1e-6)
+  expect_equal(fit$centroids, fx("clu_centroids"), tolerance = 1e-5)
+  fit3 <- spherical_kmeans(X, 3, seed = 7, n_init = 1)
+  expect_identical(fit3$labels, as.integer(fxv("clu_labels_k3s7")) + 1L)
+  expect_equal(fit3$objective, fxv("clu_obj_k3s7"), tolerance = 1e-6)
+  # many clusters, where some may empty during the iterations
+  fit40 <- spherical_kmeans(X, 40, seed = 3, n_init = 2)
+  expect_identical(fit40$labels, as.integer(fxv("clu_labels_k40")) + 1L)
+  expect_equal(fit40$objective, fxv("clu_obj_k40"), tolerance = 1e-6)
+  expect_equal(sqrt(rowSums(fit40$centroids^2)), rep(1, 40))
+})
+
+test_that("objective never increases and assignment is consistent", {
+  X <- fx("clu_X")
+  fit <- spherical_kmeans(X, 5, seed = 1, n_init = 1)
+  expect_true(all(diff(fit$history) <= 1e-9))
+  expect_identical(assign_clusters(X, fit$centroids), fit$labels)
+  expect_identical(assign_clusters(rbind(X[1, ], NaN), fit$centroids)[2], NA_integer_)
+  expect_error(spherical_kmeans(rbind(X[1, ], NaN), 1), "non-finite")
+  expect_error(spherical_kmeans(X[1:3, ], 4), "between 1")
+})
+
+test_that("validity indices equal the plugin", {
+  X <- fx("clu_X")
+  yc <- rep(0:3, each = 60)
+  g <- fxv("clu_indices")
+  expect_equal(silhouette_cosine(X, yc), g[1], tolerance = 1e-6)
+  expect_equal(calinski_harabasz(X, yc), g[2], tolerance = 1e-6)
+  expect_equal(davies_bouldin(X, yc), g[3], tolerance = 1e-6)
+})
+
+test_that("select_k equals the plugin, with and without a silhouette subsample", {
+  X <- fx("clu_X")
+  sk <- select_k(X, 2, 6, seed = 42, n_init = 2)
+  g <- fx("clu_selk")
+  expect_identical(sk$k, as.integer(g[1, ]))
+  expect_equal(sk$silhouette, g[2, ], tolerance = 1e-6)
+  expect_equal(sk$ch, g[3, ], tolerance = 1e-6)
+  expect_equal(sk$db, g[4, ], tolerance = 1e-6)
+  expect_equal(sk$objective, g[5, ], tolerance = 1e-6)
+  expect_identical(sk$chosen_k, as.integer(fxv("clu_chosen")))
+  sk2 <- select_k(X, 2, 4, seed = 5, n_silhouette = 150, n_init = 1)
+  expect_equal(sk2$silhouette, fx("clu_selk_sub")[2, ], tolerance = 1e-6)
+})
+
+test_that("hand examples of smoke_cluster.py", {
+  X <- rbind(c(1, 0), c(1, 0), c(-1, 0), c(-1, 0))
+  expect_equal(silhouette_cosine(X, c(0, 0, 1, 1)), 1)
+  expect_equal(davies_bouldin(X, c(0, 0, 1, 1)), 0)
+  pr <- cluster_profiles(c(1, 1, 2, NA, 3), rbind(c(1, 0), c(0.8, 0.6), c(0, 1)), c(1, 0.9, 0.5),
+                         100)
+  expect_equal(sum(pr$share), 1)
+  expect_true(all(pr$nearest != pr$cluster))
+  expect_identical(pr$pixels, c(2L, 1L, 1L))
+})

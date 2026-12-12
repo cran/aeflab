@@ -1,0 +1,51 @@
+test_that("change trajectory equals the plugin", {
+  S <- lapply(0:3, function(t) fx(paste0("chg_stack", t)))
+  tr <- change_trajectory(S)
+  expect_equal(tr$total, fxv("chg_total"), tolerance = 1e-6)
+  expect_equal(tr$max, fxv("chg_max"), tolerance = 1e-6)
+  expect_identical(tr$max_step, fxv("chg_step") + 1)
+  expect_equal(tr$endpoints, fxv("chg_endpoints"), tolerance = 1e-6)
+  arr <- aperm(simplify2array(S), c(3, 1, 2))
+  expect_identical(change_trajectory(arr)$max_step, tr$max_step)
+})
+
+test_that("change hand values of smoke_analytics.py", {
+  set.seed(5)
+  x <- normalise_rows(matrix(stats::rnorm(320), 5))
+  y <- normalise_rows(matrix(stats::rnorm(320), 5))
+  yo <- normalise_rows(y - rowSums(y * x) * x)
+  expect_equal(pair_distance(x, x), rep(0, 5))
+  expect_equal(pair_distance(x, -x), rep(2, 5))
+  expect_equal(pair_distance(x, yo), rep(1, 5))
+  tr <- change_trajectory(list(x, x, -x))
+  expect_true(all(tr$max_step == 2))
+  expect_equal(tr$total, rep(2, 5))
+  expect_equal(tr$endpoints, rep(2, 5))
+  xn <- x
+  xn[1, ] <- NaN
+  tr2 <- change_trajectory(list(x, xn))
+  expect_true(is.nan(tr2$max[1]) && is.nan(tr2$max_step[1]))
+  expect_error(change_trajectory(list(x)), "two years")
+})
+
+test_that("polygon embedding and coherence equal the plugin", {
+  X <- fx("sim_X")
+  y <- fxv("sim_y")
+  mr <- mean_resultant(X[y == 2, ])
+  expect_equal(mr$embedding, fxv("zon_m"), tolerance = 1e-6)
+  expect_equal(mr$coherence, fxv("zon_R"), tolerance = 1e-6)
+  expect_equal(polygon_similarity(X[1:6, ]), fx("zon_S"), tolerance = 1e-6)
+})
+
+test_that("mean resultant hand values", {
+  set.seed(6)
+  x <- normalise_rows(matrix(stats::rnorm(64), 1))
+  mr <- mean_resultant(x[rep(1, 10), ])
+  expect_equal(mr$coherence, 1)
+  expect_equal(mr$embedding, as.vector(x))
+  mr0 <- mean_resultant(rbind(x, -x))
+  expect_identical(mr0$coherence, 0)
+  expect_true(all(is.nan(mr0$embedding)))
+  S <- polygon_similarity(rbind(x, x, -x))
+  expect_equal(S, matrix(c(1, 1, -1, 1, 1, -1, -1, -1, 1), 3))
+})

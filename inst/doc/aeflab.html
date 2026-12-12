@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Mapping with satellite embeddings: a worked example</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Mapping with satellite embeddings: a worked
+example</h1>
+
+
+
+<p>An embedding field gives every pixel a vector that summarises its
+surface and its seasonal behaviour. The AlphaEarth Foundations product
+(Brown et al. 2025) stores one 64-dimensional unit vector per 10 m pixel
+and year. Mapping with it reduces to geometry on the unit sphere: a
+cosine between two pixels measures how alike they are, and a few
+labelled examples are enough to search, cluster, classify and estimate
+areas.</p>
+<p>This vignette walks through that workflow on synthetic embeddings, so
+it runs offline. The same functions accept real embeddings read with
+<code>terra</code> through <code>embedding_matrix()</code>.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(aeflab)</span></code></pre></div>
+<div id="stored-values-and-unit-vectors" class="section level2">
+<h2>Stored values and unit vectors</h2>
+<p>Google stores each channel as an 8-bit integer <span class="math inline">\(q \in [-127, 127]\)</span> and marks masked pixels
+with <span class="math inline">\(-128\)</span>. The value maps back
+to</p>
+<p><span class="math display">\[
+x_c = \operatorname{sign}(q_c)\left(\frac{q_c}{127.5}\right)^{2},\qquad
+\hat{\mathbf{x}} = \frac{\mathbf{x}}{\lVert \mathbf{x} \rVert}.
+\]</span></p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">dequantise</span>(<span class="fu">c</span>(<span class="sc">-</span><span class="dv">127</span><span class="dt">L</span>, <span class="sc">-</span><span class="dv">64</span><span class="dt">L</span>, <span class="dv">0</span><span class="dt">L</span>, <span class="dv">64</span><span class="dt">L</span>, <span class="dv">127</span><span class="dt">L</span>, <span class="sc">-</span><span class="dv">128</span><span class="dt">L</span>))</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="co">#&gt; [1] -0.9921722 -0.2519646  0.0000000  0.2519646  0.9921722        NaN</span></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>q <span class="ot">&lt;-</span> <span class="fu">quantise</span>(<span class="fu">normalise_rows</span>(<span class="fu">matrix</span>(stats<span class="sc">::</span><span class="fu">rnorm</span>(<span class="dv">3</span> <span class="sc">*</span> <span class="dv">64</span>), <span class="dv">3</span>)))</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>q[<span class="dv">2</span>, <span class="dv">5</span>] <span class="ot">&lt;-</span> <span class="sc">-</span><span class="dv">128</span><span class="dt">L</span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>u <span class="ot">&lt;-</span> <span class="fu">to_unit</span>(q)</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>u<span class="sc">$</span>valid</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="co">#&gt; [1]  TRUE FALSE  TRUE</span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">sqrt</span>(<span class="fu">rowSums</span>(u<span class="sc">$</span>x[u<span class="sc">$</span>valid, ]<span class="sc">^</span><span class="dv">2</span>)), <span class="dv">6</span>)</span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="co">#&gt; [1] 1 1</span></span></code></pre></div>
+</div>
+<div id="a-synthetic-study-area" class="section level2">
+<h2>A synthetic study area</h2>
+<p><code>simulate_embeddings()</code> draws unit vectors around random
+class prototypes and places the samples in spatial patches, so that
+neighbouring samples tend to share a class. The data are synthetic, not
+AlphaEarth values.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>s <span class="ot">&lt;-</span> <span class="fu">simulate_embeddings</span>(<span class="at">n_per_class =</span> <span class="dv">80</span>, <span class="at">n_classes =</span> <span class="dv">4</span>, <span class="at">d =</span> <span class="dv">64</span>,</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>                         <span class="at">noise =</span> <span class="fl">1.2</span>, <span class="at">patch_noise =</span> <span class="dv">2</span>,</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>                         <span class="at">extent =</span> <span class="dv">6000</span>, <span class="at">patches =</span> <span class="dv">3</span>, <span class="at">seed =</span> <span class="dv">2026</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>X <span class="ot">&lt;-</span> s<span class="sc">$</span>X</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>y <span class="ot">&lt;-</span> s<span class="sc">$</span>y</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="fu">dim</span>(X)</span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co">#&gt; [1] 320  64</span></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="fu">plot</span>(s<span class="sc">$</span>xy, <span class="at">col =</span> y, <span class="at">pch =</span> <span class="dv">19</span>, <span class="at">cex =</span> <span class="fl">0.6</span>, <span class="at">asp =</span> <span class="dv">1</span>, <span class="at">xlab =</span> <span class="st">&quot;x (m)&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;y (m)&quot;</span>)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+<p>A principal component analysis of the vectors shows how the classes
+separate.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">pca_embeddings</span>(X)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">round</span>(p<span class="sc">$</span>explained_ratio[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>], <span class="dv">3</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co">#&gt; [1] 0.150 0.112 0.102 0.091 0.075</span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>sc <span class="ot">&lt;-</span> <span class="fu">pca_scores</span>(p, X, <span class="dv">2</span>)</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="fu">plot</span>(sc, <span class="at">col =</span> y, <span class="at">pch =</span> <span class="dv">19</span>, <span class="at">cex =</span> <span class="fl">0.6</span>, <span class="at">xlab =</span> <span class="st">&quot;PC 1&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;PC 2&quot;</span>)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+</div>
+<div id="similarity-search-from-a-few-examples" class="section level2">
+<h2>Similarity search from a few examples</h2>
+<p>Five examples of class 1 form a prototype <span class="math inline">\(\hat{\mathbf{p}} = \sum_i \hat{\mathbf{x}}_i /
+\lVert \sum_i \hat{\mathbf{x}}_i \rVert\)</span>, and every pixel scores
+<span class="math inline">\(s =
+\hat{\mathbf{x}}^{\top}\hat{\mathbf{p}}\)</span>. Otsu’s threshold (Otsu
+1979)</p>
+<p><span class="math display">\[
+t^{*} = \arg\max_{t}\ \omega_0(t)\,\omega_1(t)\,\bigl(\mu_0(t) -
+\mu_1(t)\bigr)^{2}
+\]</span></p>
+<p>splits the scores into matches and the rest.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>pos <span class="ot">&lt;-</span> X[<span class="fu">which</span>(y <span class="sc">==</span> <span class="dv">1</span>)[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>], ]</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>score <span class="ot">&lt;-</span> <span class="fu">similarity_score</span>(X, pos, <span class="at">mode =</span> <span class="st">&quot;mean&quot;</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>t <span class="ot">&lt;-</span> <span class="fu">otsu_threshold</span>(score)</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>t</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="co">#&gt; [1] 0.3827952</span></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="fu">table</span>(<span class="at">match =</span> score <span class="sc">&gt;</span> t, <span class="at">class =</span> y)</span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="co">#&gt;        class</span></span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="co">#&gt; match    1  2  3  4</span></span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="co">#&gt;   FALSE  0 80 80 80</span></span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="co">#&gt;   TRUE  80  0  0  0</span></span></code></pre></div>
+</div>
+<div id="clusters-without-labels" class="section level2">
+<h2>Clusters without labels</h2>
+<p>Spherical k-means (Dhillon and Modha 2001) groups the vectors by
+cosine. <code>select_k()</code> compares the cosine silhouette, the
+Calinski-Harabasz and the Davies-Bouldin indices over a range of <span class="math inline">\(k\)</span>.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>sk <span class="ot">&lt;-</span> <span class="fu">select_k</span>(X, <span class="at">k_min =</span> <span class="dv">2</span>, <span class="at">k_max =</span> <span class="dv">14</span>, <span class="at">seed =</span> <span class="dv">42</span>, <span class="at">n_init =</span> <span class="dv">2</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="fu">data.frame</span>(<span class="at">k =</span> sk<span class="sc">$</span>k, <span class="at">silhouette =</span> <span class="fu">round</span>(sk<span class="sc">$</span>silhouette, <span class="dv">3</span>), <span class="at">ch =</span> <span class="fu">round</span>(sk<span class="sc">$</span>ch, <span class="dv">1</span>),</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>           <span class="at">db =</span> <span class="fu">round</span>(sk<span class="sc">$</span>db, <span class="dv">3</span>))</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co">#&gt;     k silhouette   ch    db</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="co">#&gt; 1   2      0.231 48.4 2.529</span></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="co">#&gt; 2   3      0.245 42.7 2.198</span></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="co">#&gt; 3   4      0.299 44.2 1.967</span></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="co">#&gt; 4   5      0.311 42.2 2.015</span></span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a><span class="co">#&gt; 5   6      0.377 46.2 1.806</span></span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="co">#&gt; 6   7      0.438 49.5 1.596</span></span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a><span class="co">#&gt; 7   8      0.487 52.9 1.415</span></span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a><span class="co">#&gt; 8   9      0.412 44.8 1.870</span></span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a><span class="co">#&gt; 9  10      0.609 68.9 1.142</span></span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a><span class="co">#&gt; 10 11      0.553 64.4 1.531</span></span>
+<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a><span class="co">#&gt; 11 12      0.507 58.7 1.766</span></span>
+<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a><span class="co">#&gt; 12 13      0.542 66.4 1.682</span></span>
+<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a><span class="co">#&gt; 13 14      0.541 66.6 1.847</span></span>
+<span id="cb6-18"><a href="#cb6-18" tabindex="-1"></a>sk<span class="sc">$</span>chosen_k</span>
+<span id="cb6-19"><a href="#cb6-19" tabindex="-1"></a><span class="co">#&gt; [1] 10</span></span>
+<span id="cb6-20"><a href="#cb6-20" tabindex="-1"></a>km <span class="ot">&lt;-</span> <span class="fu">spherical_kmeans</span>(X, sk<span class="sc">$</span>chosen_k, <span class="at">seed =</span> <span class="dv">42</span>)</span></code></pre></div>
+<p>The silhouette peaks at ten clusters, close to the twelve spatial
+patches rather than the four classes: each patch shares an offset, and
+the clusters follow the strongest structure in the vectors. Every
+cluster still holds a single class, which is what matters when clusters
+are labelled afterwards.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>purity <span class="ot">&lt;-</span> <span class="fu">tapply</span>(y, km<span class="sc">$</span>labels, <span class="cf">function</span>(v) <span class="fu">max</span>(<span class="fu">table</span>(v)) <span class="sc">/</span> <span class="fu">length</span>(v))</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="fu">round</span>(purity, <span class="dv">2</span>)</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="co">#&gt;    1    2    3    4    5    6    7    8    9   10 </span></span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="co">#&gt; 1.00 1.00 1.00 1.00 1.00 1.00 0.53 1.00 1.00 1.00</span></span></code></pre></div>
+<p>The random draws come from <code>np_rng()</code>, a port of NumPy’s
+default generator, so the labels are those the QGIS plugin returns for
+the same seed.</p>
+</div>
+<div id="classification-and-the-optimism-of-random-cross-validation" class="section level2">
+<h2>Classification and the optimism of random cross-validation</h2>
+<p>Neighbouring samples share a class and resemble each other, so random
+cross-validation tests on near copies of the training data. Spatial
+block folds (Roberts et al. 2017) keep whole blocks out of training. The
+difference is the optimism gap <span class="math inline">\(\Delta_{\mathrm{opt}} =
+\mathrm{OA}_{\mathrm{random}} -
+\mathrm{OA}_{\mathrm{blocks}}\)</span>.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>fb <span class="ot">&lt;-</span> <span class="fu">block_folds</span>(s<span class="sc">$</span>xy, <span class="at">block_size =</span> <span class="dv">1000</span>, <span class="at">n_folds =</span> <span class="dv">5</span>, <span class="at">seed =</span> <span class="dv">42</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>fr <span class="ot">&lt;-</span> <span class="fu">random_folds</span>(<span class="fu">nrow</span>(X), <span class="at">n_folds =</span> <span class="dv">5</span>, <span class="at">seed =</span> <span class="dv">42</span>)</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>cv_b <span class="ot">&lt;-</span> <span class="fu">cross_validate</span>(X, y, fb, <span class="st">&quot;knn&quot;</span>, <span class="at">k =</span> <span class="dv">5</span>)</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>cv_r <span class="ot">&lt;-</span> <span class="fu">cross_validate</span>(X, y, fr, <span class="st">&quot;knn&quot;</span>, <span class="at">k =</span> <span class="dv">5</span>)</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="fu">c</span>(<span class="at">blocks =</span> cv_b<span class="sc">$</span>oa, <span class="at">random =</span> cv_r<span class="sc">$</span>oa, <span class="at">gap =</span> cv_r<span class="sc">$</span>oa <span class="sc">-</span> cv_b<span class="sc">$</span>oa)</span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="co">#&gt;   blocks   random      gap </span></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="co">#&gt; 0.965625 1.000000 0.034375</span></span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a>cv_b<span class="sc">$</span>confusion</span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a><span class="co">#&gt;          predicted</span></span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a><span class="co">#&gt; reference  1  2  3  4</span></span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a><span class="co">#&gt;         1 80  0  0  0</span></span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a><span class="co">#&gt;         2  0 76  0  4</span></span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a><span class="co">#&gt;         3  0  0 80  0</span></span>
+<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a><span class="co">#&gt;         4  6  1  0 73</span></span>
+<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a><span class="fu">c</span>(<span class="at">quantity =</span> cv_b<span class="sc">$</span>quantity, <span class="at">allocation =</span> cv_b<span class="sc">$</span>allocation)</span>
+<span id="cb8-16"><a href="#cb8-16" tabindex="-1"></a><span class="co">#&gt;   quantity allocation </span></span>
+<span id="cb8-17"><a href="#cb8-17" tabindex="-1"></a><span class="co">#&gt;   0.018750   0.015625</span></span></code></pre></div>
+<p>Quantity and allocation disagreement (Pontius and Millones 2011) add
+up to <span class="math inline">\(1 - \mathrm{OA}\)</span>.</p>
+</div>
+<div id="where-the-model-applies" class="section level2">
+<h2>Where the model applies</h2>
+<p>A pixel far from every training vector lies outside the area of
+applicability (Meyer and Pebesma 2021):</p>
+<p><span class="math display">\[
+\mathrm{DI}(\hat{\mathbf{x}}) = \frac{\min_i \lVert \hat{\mathbf{x}} -
+\hat{\mathbf{x}}_i \rVert}{\bar{d}},
+\qquad
+\mathrm{AOA} = \{\mathrm{DI} \le \min(Q_3 + 1.5\,\mathrm{IQR},\ \max_i
+\mathrm{DI}_i)\}.
+\]</span></p>
+<p>Here class 4 is left out of training and plays the role of a land
+cover the model has never seen.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>train <span class="ot">&lt;-</span> y <span class="sc">!=</span> <span class="dv">4</span></span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">fit_classifier</span>(X[train, ], y[train], <span class="st">&quot;knn&quot;</span>, <span class="at">k =</span> <span class="dv">5</span>)</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>aoa <span class="ot">&lt;-</span> <span class="fu">fit_aoa</span>(X[train, ], fb[train])</span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>inside <span class="ot">&lt;-</span> <span class="fu">aoa_inside</span>(aoa, X)</span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a><span class="fu">table</span>(<span class="at">inside =</span> inside, <span class="at">class =</span> y)</span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a><span class="co">#&gt;        class</span></span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a><span class="co">#&gt; inside   1  2  3  4</span></span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a><span class="co">#&gt;   FALSE  0  0  0 80</span></span>
+<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a><span class="co">#&gt;   TRUE  80 80 80  0</span></span></code></pre></div>
+</div>
+<div id="area-with-confidence-intervals" class="section level2">
+<h2>Area with confidence intervals</h2>
+<p>A map’s pixel counts are biased by its errors. The stratified
+estimator of Olofsson et al. (2014) corrects them with a reference
+sample drawn per map class:</p>
+<p><span class="math display">\[
+\hat{p}_{ij} = W_i\frac{n_{ij}}{n_{i\cdot}},\qquad \hat{A}_j = A\sum_i
+\hat{p}_{ij},\qquad
+\hat{A}_j \pm 1.96\,A\,S(\hat{p}_{\cdot j}).
+\]</span></p>
+<p>The worked example of the paper (section 5) gives a deforestation
+area of about 21 158 ha:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">66</span>, <span class="dv">0</span>, <span class="dv">5</span>, <span class="dv">4</span>,</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>              <span class="dv">0</span>, <span class="dv">55</span>, <span class="dv">8</span>, <span class="dv">12</span>,</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>              <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">153</span>, <span class="dv">11</span>,</span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>              <span class="dv">2</span>, <span class="dv">1</span>, <span class="dv">9</span>, <span class="dv">313</span>), <span class="dv">4</span>, <span class="at">byrow =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a>mapped_ha <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">200000</span>, <span class="dv">150000</span>, <span class="dv">3200000</span>, <span class="dv">6450000</span>) <span class="sc">*</span> <span class="fl">0.09</span></span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a><span class="fu">area_estimate</span>(n, mapped_ha, <span class="fu">c</span>(<span class="st">&quot;deforestation&quot;</span>, <span class="st">&quot;forest gain&quot;</span>, <span class="st">&quot;stable forest&quot;</span>, <span class="st">&quot;stable non-forest&quot;</span>))</span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a><span class="co">#&gt; Design-based area estimate (Olofsson et al. 2014); OA = 0.9465 +/- 0.0185 </span></span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a><span class="co">#&gt;              class   area  ci95  users producers</span></span>
+<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a><span class="co">#&gt;      deforestation  21158  6158 0.8800    0.7487</span></span>
+<span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a><span class="co">#&gt;        forest gain  11686  3756 0.7333    0.8472</span></span>
+<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a><span class="co">#&gt;      stable forest 285770 15510 0.9273    0.9345</span></span>
+<span id="cb10-12"><a href="#cb10-12" tabindex="-1"></a><span class="co">#&gt;  stable non-forest 581386 16282 0.9631    0.9616</span></span></code></pre></div>
+<p><code>sample_size()</code> and <code>allocate_sample()</code> plan
+such a sample before it is drawn.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>n_total <span class="ot">&lt;-</span> <span class="fu">sample_size</span>(<span class="at">weights =</span> mapped_ha, <span class="at">users =</span> <span class="fu">c</span>(<span class="fl">0.7</span>, <span class="fl">0.6</span>, <span class="fl">0.9</span>, <span class="fl">0.95</span>), <span class="at">target_se =</span> <span class="fl">0.01</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>n_total</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="co">#&gt; [1] 641</span></span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a><span class="fu">allocate_sample</span>(stats<span class="sc">::</span><span class="fu">setNames</span>(mapped_ha, <span class="fu">c</span>(<span class="st">&quot;df&quot;</span>, <span class="st">&quot;gf&quot;</span>, <span class="st">&quot;f&quot;</span>, <span class="st">&quot;nf&quot;</span>)), n_total, <span class="dv">50</span>)</span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a><span class="co">#&gt;  df  gf   f  nf </span></span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a><span class="co">#&gt;  50  50 179 362</span></span></code></pre></div>
+</div>
+<div id="change-between-years" class="section level2">
+<h2>Change between years</h2>
+<p>For unit vectors <span class="math inline">\(d_t = 1 -
+\hat{\mathbf{x}}_t^{\top}\hat{\mathbf{x}}_{t+1}\)</span> lies in <span class="math inline">\([0, 2]\)</span>. Below, 20 of 100 pixels switch
+class in the third year.</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>year1 <span class="ot">&lt;-</span> X[<span class="dv">1</span><span class="sc">:</span><span class="dv">100</span>, ]</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>year2 <span class="ot">&lt;-</span> <span class="fu">normalise_rows</span>(year1 <span class="sc">+</span> <span class="fu">matrix</span>(stats<span class="sc">::</span><span class="fu">rnorm</span>(<span class="dv">100</span> <span class="sc">*</span> <span class="dv">64</span>, <span class="at">sd =</span> <span class="fl">0.02</span>), <span class="dv">100</span>))</span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a>year3 <span class="ot">&lt;-</span> year2</span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a>year3[<span class="dv">1</span><span class="sc">:</span><span class="dv">20</span>, ] <span class="ot">&lt;-</span> X[<span class="dv">241</span><span class="sc">:</span><span class="dv">260</span>, ]</span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a>tr <span class="ot">&lt;-</span> <span class="fu">change_trajectory</span>(<span class="fu">list</span>(year1, year2, year3))</span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a><span class="fu">table</span>(<span class="at">step =</span> tr<span class="sc">$</span>max_step, <span class="at">changed =</span> <span class="fu">seq_len</span>(<span class="dv">100</span>) <span class="sc">&lt;=</span> <span class="dv">20</span>)</span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a><span class="co">#&gt;     changed</span></span>
+<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a><span class="co">#&gt; step FALSE TRUE</span></span>
+<span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a><span class="co">#&gt;    1    80    0</span></span>
+<span id="cb12-10"><a href="#cb12-10" tabindex="-1"></a><span class="co">#&gt;    2     0   20</span></span>
+<span id="cb12-11"><a href="#cb12-11" tabindex="-1"></a><span class="fu">summary</span>(tr<span class="sc">$</span>endpoints[<span class="dv">1</span><span class="sc">:</span><span class="dv">20</span>])</span>
+<span id="cb12-12"><a href="#cb12-12" tabindex="-1"></a><span class="co">#&gt;    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. </span></span>
+<span id="cb12-13"><a href="#cb12-13" tabindex="-1"></a><span class="co">#&gt;  0.7400  0.8181  0.8676  0.8748  0.9393  1.0224</span></span>
+<span id="cb12-14"><a href="#cb12-14" tabindex="-1"></a><span class="fu">summary</span>(tr<span class="sc">$</span>endpoints[<span class="dv">21</span><span class="sc">:</span><span class="dv">100</span>])</span>
+<span id="cb12-15"><a href="#cb12-15" tabindex="-1"></a><span class="co">#&gt;     Min.  1st Qu.   Median     Mean  3rd Qu.     Max. </span></span>
+<span id="cb12-16"><a href="#cb12-16" tabindex="-1"></a><span class="co">#&gt; 0.006828 0.010470 0.011846 0.012178 0.013671 0.018226</span></span></code></pre></div>
+</div>
+<div id="equations" class="section level2">
+<h2>Equations</h2>
+<p><code>aef_methods()</code> lists every method with its formula in
+LaTeX and its references, numbered as in the plugin manual.</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="fu">aef_methods</span>()[, <span class="fu">c</span>(<span class="st">&quot;number&quot;</span>, <span class="st">&quot;label&quot;</span>, <span class="st">&quot;reference&quot;</span>)]</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a><span class="co">#&gt;    number                                label</span></span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a><span class="co">#&gt; 1       1                      De-quantisation</span></span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a><span class="co">#&gt; 2       2                 PCA colour composite</span></span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a><span class="co">#&gt; 3       3           Similarity, mean prototype</span></span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a><span class="co">#&gt; 4       4          Similarity, nearest example</span></span>
+<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a><span class="co">#&gt; 5       5                 Similarity, contrast</span></span>
+<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a><span class="co">#&gt; 6       6                       Otsu threshold</span></span>
+<span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a><span class="co">#&gt; 7       7                        MAD threshold</span></span>
+<span id="cb13-10"><a href="#cb13-10" tabindex="-1"></a><span class="co">#&gt; 8       8                    Spherical k-means</span></span>
+<span id="cb13-11"><a href="#cb13-11" tabindex="-1"></a><span class="co">#&gt; 9       9                  Silhouette (cosine)</span></span>
+<span id="cb13-12"><a href="#cb13-12" tabindex="-1"></a><span class="co">#&gt; 10     10 Calinski-Harabasz and Davies-Bouldin</span></span>
+<span id="cb13-13"><a href="#cb13-13" tabindex="-1"></a><span class="co">#&gt; 11     11        k nearest neighbours (cosine)</span></span>
+<span id="cb13-14"><a href="#cb13-14" tabindex="-1"></a><span class="co">#&gt; 12     12                    Nearest prototype</span></span>
+<span id="cb13-15"><a href="#cb13-15" tabindex="-1"></a><span class="co">#&gt; 13     13      Multinomial logistic regression</span></span>
+<span id="cb13-16"><a href="#cb13-16" tabindex="-1"></a><span class="co">#&gt; 14     14         Random forest (scikit-learn)</span></span>
+<span id="cb13-17"><a href="#cb13-17" tabindex="-1"></a><span class="co">#&gt; 15     15       Spatial block cross-validation</span></span>
+<span id="cb13-18"><a href="#cb13-18" tabindex="-1"></a><span class="co">#&gt; 16     16 Quantity and allocation disagreement</span></span>
+<span id="cb13-19"><a href="#cb13-19" tabindex="-1"></a><span class="co">#&gt; 17     17                Area of applicability</span></span>
+<span id="cb13-20"><a href="#cb13-20" tabindex="-1"></a><span class="co">#&gt; 18     18       Design-based accuracy and area</span></span>
+<span id="cb13-21"><a href="#cb13-21" tabindex="-1"></a><span class="co">#&gt; 19     19                      Change distance</span></span>
+<span id="cb13-22"><a href="#cb13-22" tabindex="-1"></a><span class="co">#&gt; 20     20                    Polygon embedding</span></span>
+<span id="cb13-23"><a href="#cb13-23" tabindex="-1"></a><span class="co">#&gt; 21     21   Sample size for a target precision</span></span>
+<span id="cb13-24"><a href="#cb13-24" tabindex="-1"></a><span class="co">#&gt;                                            reference</span></span>
+<span id="cb13-25"><a href="#cb13-25" tabindex="-1"></a><span class="co">#&gt; 1                     Google 2026; Brown et al. 2025</span></span>
+<span id="cb13-26"><a href="#cb13-26" tabindex="-1"></a><span class="co">#&gt; 2                                      Jolliffe 2002</span></span>
+<span id="cb13-27"><a href="#cb13-27" tabindex="-1"></a><span class="co">#&gt; 3                                  Brown et al. 2025</span></span>
+<span id="cb13-28"><a href="#cb13-28" tabindex="-1"></a><span class="co">#&gt; 4                                  Brown et al. 2025</span></span>
+<span id="cb13-29"><a href="#cb13-29" tabindex="-1"></a><span class="co">#&gt; 5                                  Brown et al. 2025</span></span>
+<span id="cb13-30"><a href="#cb13-30" tabindex="-1"></a><span class="co">#&gt; 6                                          Otsu 1979</span></span>
+<span id="cb13-31"><a href="#cb13-31" tabindex="-1"></a><span class="co">#&gt; 7                                   Leys et al. 2013</span></span>
+<span id="cb13-32"><a href="#cb13-32" tabindex="-1"></a><span class="co">#&gt; 8  Dhillon &amp; Modha 2001; Arthur &amp; Vassilvitskii 2007</span></span>
+<span id="cb13-33"><a href="#cb13-33" tabindex="-1"></a><span class="co">#&gt; 9                                     Rousseeuw 1987</span></span>
+<span id="cb13-34"><a href="#cb13-34" tabindex="-1"></a><span class="co">#&gt; 10   Calinski &amp; Harabasz 1974; Davies &amp; Bouldin 1979</span></span>
+<span id="cb13-35"><a href="#cb13-35" tabindex="-1"></a><span class="co">#&gt; 11                                 Cover &amp; Hart 1967</span></span>
+<span id="cb13-36"><a href="#cb13-36" tabindex="-1"></a><span class="co">#&gt; 12                                 Brown et al. 2025</span></span>
+<span id="cb13-37"><a href="#cb13-37" tabindex="-1"></a><span class="co">#&gt; 13                                       Bishop 2006</span></span>
+<span id="cb13-38"><a href="#cb13-38" tabindex="-1"></a><span class="co">#&gt; 14                                      Breiman 2001</span></span>
+<span id="cb13-39"><a href="#cb13-39" tabindex="-1"></a><span class="co">#&gt; 15           Roberts et al. 2017; Valavi et al. 2019</span></span>
+<span id="cb13-40"><a href="#cb13-40" tabindex="-1"></a><span class="co">#&gt; 16                           Pontius &amp; Millones 2011</span></span>
+<span id="cb13-41"><a href="#cb13-41" tabindex="-1"></a><span class="co">#&gt; 17                              Meyer &amp; Pebesma 2021</span></span>
+<span id="cb13-42"><a href="#cb13-42" tabindex="-1"></a><span class="co">#&gt; 18                              Olofsson et al. 2014</span></span>
+<span id="cb13-43"><a href="#cb13-43" tabindex="-1"></a><span class="co">#&gt; 19                                 Brown et al. 2025</span></span>
+<span id="cb13-44"><a href="#cb13-44" tabindex="-1"></a><span class="co">#&gt; 20                                Mardia &amp; Jupp 2000</span></span>
+<span id="cb13-45"><a href="#cb13-45" tabindex="-1"></a><span class="co">#&gt; 21                              Olofsson et al. 2014</span></span></code></pre></div>
+</div>
+<div id="references" class="section level2">
+<h2>References</h2>
+<p>Brown, C. F. et al. (2025). AlphaEarth Foundations: an embedding
+field model for accurate and efficient global mapping from sparse label
+data. arXiv:2507.22291.</p>
+<p>Dhillon, I. S., Modha, D. S. (2001). Concept decompositions for large
+sparse text data using clustering. Machine Learning 42(1-2),
+143-175.</p>
+<p>Meyer, H., Pebesma, E. (2021). Predicting into unknown space?
+Estimating the area of applicability of spatial prediction models.
+Methods in Ecology and Evolution 12(9), 1620-1633.</p>
+<p>Olofsson, P., Foody, G. M., Herold, M., Stehman, S. V., Woodcock, C.
+E., Wulder, M. A. (2014). Good practices for estimating area and
+assessing accuracy of land change. Remote Sensing of Environment 148,
+42-57.</p>
+<p>Otsu, N. (1979). A threshold selection method from gray-level
+histograms. IEEE Transactions on Systems, Man, and Cybernetics 9(1),
+62-66.</p>
+<p>Pontius, R. G., Millones, M. (2011). Death to Kappa: birth of
+quantity disagreement and allocation disagreement for accuracy
+assessment. International Journal of Remote Sensing 32(15),
+4407-4429.</p>
+<p>Roberts, D. R. et al. (2017). Cross-validation strategies for data
+with temporal, spatial, hierarchical, or phylogenetic structure.
+Ecography 40(8), 913-929.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

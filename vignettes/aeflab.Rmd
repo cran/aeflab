@@ -1,0 +1,237 @@
+---
+title: "Mapping with satellite embeddings: a worked example"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Mapping with satellite embeddings: a worked example}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6, fig.height = 4)
+```
+
+An embedding field gives every pixel a vector that summarises its surface and its
+seasonal behaviour. The AlphaEarth Foundations product (Brown et al. 2025) stores one
+64-dimensional unit vector per 10 m pixel and year. Mapping with it reduces to geometry on
+the unit sphere: a cosine between two pixels measures how alike they are, and a few labelled
+examples are enough to search, cluster, classify and estimate areas.
+
+This vignette walks through that workflow on synthetic embeddings, so it runs offline. The
+same functions accept real embeddings read with `terra` through `embedding_matrix()`.
+
+```{r}
+library(aeflab)
+```
+
+## Stored values and unit vectors
+
+Google stores each channel as an 8-bit integer $q \in [-127, 127]$ and marks masked pixels
+with $-128$. The value maps back to
+
+$$
+x_c = \operatorname{sign}(q_c)\left(\frac{q_c}{127.5}\right)^{2},\qquad
+\hat{\mathbf{x}} = \frac{\mathbf{x}}{\lVert \mathbf{x} \rVert}.
+$$
+
+```{r}
+dequantise(c(-127L, -64L, 0L, 64L, 127L, -128L))
+q <- quantise(normalise_rows(matrix(stats::rnorm(3 * 64), 3)))
+q[2, 5] <- -128L
+u <- to_unit(q)
+u$valid
+round(sqrt(rowSums(u$x[u$valid, ]^2)), 6)
+```
+
+## A synthetic study area
+
+`simulate_embeddings()` draws unit vectors around random class prototypes and places the
+samples in spatial patches, so that neighbouring samples tend to share a class. The data are
+synthetic, not AlphaEarth values.
+
+```{r}
+s <- simulate_embeddings(n_per_class = 80, n_classes = 4, d = 64,
+                         noise = 1.2, patch_noise = 2,
+                         extent = 6000, patches = 3, seed = 2026)
+X <- s$X
+y <- s$y
+dim(X)
+plot(s$xy, col = y, pch = 19, cex = 0.6, asp = 1, xlab = "x (m)", ylab = "y (m)")
+```
+
+A principal component analysis of the vectors shows how the classes separate.
+
+```{r}
+p <- pca_embeddings(X)
+round(p$explained_ratio[1:5], 3)
+sc <- pca_scores(p, X, 2)
+plot(sc, col = y, pch = 19, cex = 0.6, xlab = "PC 1", ylab = "PC 2")
+```
+
+## Similarity search from a few examples
+
+Five examples of class 1 form a prototype
+$\hat{\mathbf{p}} = \sum_i \hat{\mathbf{x}}_i / \lVert \sum_i \hat{\mathbf{x}}_i \rVert$, and every
+pixel scores $s = \hat{\mathbf{x}}^{\top}\hat{\mathbf{p}}$. Otsu's threshold (Otsu 1979)
+
+$$
+t^{*} = \arg\max_{t}\ \omega_0(t)\,\omega_1(t)\,\bigl(\mu_0(t) - \mu_1(t)\bigr)^{2}
+$$
+
+splits the scores into matches and the rest.
+
+```{r}
+pos <- X[which(y == 1)[1:5], ]
+score <- similarity_score(X, pos, mode = "mean")
+t <- otsu_threshold(score)
+t
+table(match = score > t, class = y)
+```
+
+## Clusters without labels
+
+Spherical k-means (Dhillon and Modha 2001) groups the vectors by cosine. `select_k()`
+compares the cosine silhouette, the Calinski-Harabasz and the Davies-Bouldin indices over a
+range of $k$.
+
+```{r}
+sk <- select_k(X, k_min = 2, k_max = 14, seed = 42, n_init = 2)
+data.frame(k = sk$k, silhouette = round(sk$silhouette, 3), ch = round(sk$ch, 1),
+           db = round(sk$db, 3))
+sk$chosen_k
+km <- spherical_kmeans(X, sk$chosen_k, seed = 42)
+```
+
+The silhouette peaks at ten clusters, close to the twelve spatial patches rather than the
+four classes: each patch shares an offset, and the clusters follow the strongest structure in the vectors. Every
+cluster still holds a single class, which is what matters when clusters are labelled
+afterwards.
+
+```{r}
+purity <- tapply(y, km$labels, function(v) max(table(v)) / length(v))
+round(purity, 2)
+```
+
+The random draws come from `np_rng()`, a port of NumPy's default generator, so the labels are
+those the QGIS plugin returns for the same seed.
+
+## Classification and the optimism of random cross-validation
+
+Neighbouring samples share a class and resemble each other, so random cross-validation
+tests on near copies of the training data. Spatial block folds (Roberts et al. 2017) keep
+whole blocks out of training. The difference is the optimism gap
+$\Delta_{\mathrm{opt}} = \mathrm{OA}_{\mathrm{random}} - \mathrm{OA}_{\mathrm{blocks}}$.
+
+```{r}
+fb <- block_folds(s$xy, block_size = 1000, n_folds = 5, seed = 42)
+fr <- random_folds(nrow(X), n_folds = 5, seed = 42)
+cv_b <- cross_validate(X, y, fb, "knn", k = 5)
+cv_r <- cross_validate(X, y, fr, "knn", k = 5)
+c(blocks = cv_b$oa, random = cv_r$oa, gap = cv_r$oa - cv_b$oa)
+cv_b$confusion
+c(quantity = cv_b$quantity, allocation = cv_b$allocation)
+```
+
+Quantity and allocation disagreement (Pontius and Millones 2011) add up to $1 - \mathrm{OA}$.
+
+## Where the model applies
+
+A pixel far from every training vector lies outside the area of applicability (Meyer and
+Pebesma 2021):
+
+$$
+\mathrm{DI}(\hat{\mathbf{x}}) = \frac{\min_i \lVert \hat{\mathbf{x}} - \hat{\mathbf{x}}_i \rVert}{\bar{d}},
+\qquad
+\mathrm{AOA} = \{\mathrm{DI} \le \min(Q_3 + 1.5\,\mathrm{IQR},\ \max_i \mathrm{DI}_i)\}.
+$$
+
+Here class 4 is left out of training and plays the role of a land cover the model has
+never seen.
+
+```{r}
+train <- y != 4
+fit <- fit_classifier(X[train, ], y[train], "knn", k = 5)
+aoa <- fit_aoa(X[train, ], fb[train])
+inside <- aoa_inside(aoa, X)
+table(inside = inside, class = y)
+```
+
+## Area with confidence intervals
+
+A map's pixel counts are biased by its errors. The stratified estimator of Olofsson et al.
+(2014) corrects them with a reference sample drawn per map class:
+
+$$
+\hat{p}_{ij} = W_i\frac{n_{ij}}{n_{i\cdot}},\qquad \hat{A}_j = A\sum_i \hat{p}_{ij},\qquad
+\hat{A}_j \pm 1.96\,A\,S(\hat{p}_{\cdot j}).
+$$
+
+The worked example of the paper (section 5) gives a deforestation area of about 21 158 ha:
+
+```{r}
+n <- matrix(c(66, 0, 5, 4,
+              0, 55, 8, 12,
+              1, 0, 153, 11,
+              2, 1, 9, 313), 4, byrow = TRUE)
+mapped_ha <- c(200000, 150000, 3200000, 6450000) * 0.09
+area_estimate(n, mapped_ha, c("deforestation", "forest gain", "stable forest", "stable non-forest"))
+```
+
+`sample_size()` and `allocate_sample()` plan such a sample before it is drawn.
+
+```{r}
+n_total <- sample_size(weights = mapped_ha, users = c(0.7, 0.6, 0.9, 0.95), target_se = 0.01)
+n_total
+allocate_sample(stats::setNames(mapped_ha, c("df", "gf", "f", "nf")), n_total, 50)
+```
+
+## Change between years
+
+For unit vectors $d_t = 1 - \hat{\mathbf{x}}_t^{\top}\hat{\mathbf{x}}_{t+1}$ lies in
+$[0, 2]$. Below, 20 of 100 pixels switch class in the third year.
+
+```{r}
+year1 <- X[1:100, ]
+year2 <- normalise_rows(year1 + matrix(stats::rnorm(100 * 64, sd = 0.02), 100))
+year3 <- year2
+year3[1:20, ] <- X[241:260, ]
+tr <- change_trajectory(list(year1, year2, year3))
+table(step = tr$max_step, changed = seq_len(100) <= 20)
+summary(tr$endpoints[1:20])
+summary(tr$endpoints[21:100])
+```
+
+## Equations
+
+`aef_methods()` lists every method with its formula in LaTeX and its references, numbered as
+in the plugin manual.
+
+```{r}
+aef_methods()[, c("number", "label", "reference")]
+```
+
+## References
+
+Brown, C. F. et al. (2025). AlphaEarth Foundations: an embedding field model for accurate
+and efficient global mapping from sparse label data. arXiv:2507.22291.
+
+Dhillon, I. S., Modha, D. S. (2001). Concept decompositions for large sparse text data using
+clustering. Machine Learning 42(1-2), 143-175.
+
+Meyer, H., Pebesma, E. (2021). Predicting into unknown space? Estimating the area of
+applicability of spatial prediction models. Methods in Ecology and Evolution 12(9),
+1620-1633.
+
+Olofsson, P., Foody, G. M., Herold, M., Stehman, S. V., Woodcock, C. E., Wulder, M. A.
+(2014). Good practices for estimating area and assessing accuracy of land change. Remote
+Sensing of Environment 148, 42-57.
+
+Otsu, N. (1979). A threshold selection method from gray-level histograms. IEEE Transactions
+on Systems, Man, and Cybernetics 9(1), 62-66.
+
+Pontius, R. G., Millones, M. (2011). Death to Kappa: birth of quantity disagreement and
+allocation disagreement for accuracy assessment. International Journal of Remote Sensing
+32(15), 4407-4429.
+
+Roberts, D. R. et al. (2017). Cross-validation strategies for data with temporal, spatial,
+hierarchical, or phylogenetic structure. Ecography 40(8), 913-929.
