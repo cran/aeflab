@@ -66,7 +66,7 @@
 #' squared chordal distance. The best of `n_init` runs (lowest \eqn{J}) is returned.
 #'
 #' The random draws come from [np_rng()], so for the same `X`, `k` and `seed` the labels
-#' equal those of the plugin (shifted to start at 1). An emptied cluster keeps its previous
+#' equal those of a NumPy implementation (shifted to start at 1). An emptied cluster keeps its previous
 #' centre.
 #'
 #' @param X Numeric matrix of unit embeddings without non-finite values.

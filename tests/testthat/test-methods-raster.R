@@ -24,3 +24,15 @@ test_that("terra rasters round-trip", {
   expect_identical(names(s), "score")
   expect_equal(as.vector(terra::values(s))[1], 1)
 })
+
+test_that("the registry flags eq. 14 as not implemented", {
+  m <- aef_methods()
+  expect_type(m$implemented, "logical")
+  expect_identical(m$number[!m$implemented], 14L)
+})
+
+test_that("embedding_matrix: raw detection and the explicit override", {
+  r01 <- matrix(c(0, 1, 1, 0, 1, 1), 2, byrow = TRUE)
+  expect_equal(embedding_matrix(r01), normalise_rows(r01))
+  expect_equal(embedding_matrix(r01, raw = TRUE), to_unit(matrix(as.integer(r01), 2))$x)
+})

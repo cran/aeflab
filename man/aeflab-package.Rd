@@ -6,13 +6,12 @@
 \alias{aeflab-package}
 \title{aeflab: Analytics for Satellite Embedding Fields}
 \description{
-Base-R implementations of the analytics of the QGIS plugin zero2earthembeddings for
-annual satellite embedding fields such as Google's AlphaEarth Foundations product: Int8
-de-quantisation, PCA, example-based similarity, automatic thresholds, spherical k-means
-with model selection, few-label classification, spatial block cross-validation, the area
-of applicability, change between years, polygon embeddings and design-based area
-estimation. Results match the plugin's NumPy code, including its seeded random draws
-(see \code{\link[=np_rng]{np_rng()}}).
+Base-R analytics for annual satellite embedding fields such as Google's AlphaEarth
+Foundations product: Int8 de-quantisation, PCA, example-based similarity, automatic
+thresholds, spherical k-means with model selection, few-label classification, spatial
+block cross-validation, the area of applicability, change between years, polygon
+embeddings and design-based area estimation. Results are checked against an independent
+NumPy implementation, and seeded random draws match NumPy (see \code{\link[=np_rng]{np_rng()}}).
 }
 \details{
 Embeddings are passed as numeric matrices with one row per pixel and one column per
@@ -22,6 +21,7 @@ channel. \code{\link[=embedding_matrix]{embedding_matrix()}} reads them from a \
 Useful links:
 \itemize{
   \item \url{https://gitlab.com/geophilo1/aeflab}
+  \item \url{https://geophilo1.gitlab.io/aeflab/}
 }
 
 }

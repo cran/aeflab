@@ -88,6 +88,11 @@ allocate_sample <- function(map_areas, n_total, min_per_class = 50) {
 #' with 95 per cent intervals \eqn{\pm 1.96\,S} (times \eqn{A} for areas). Overall, user's
 #' and producer's accuracies and their intervals follow eqs. 1 to 7 of the paper.
 #'
+#' Every map class needs reference samples. A class with mapped area but no samples drops
+#' out of the estimates (the areas then sum to less than the mapped total) and a class with a
+#' single sample contributes no variance, so its intervals are too narrow; both give a
+#' warning.
+#'
 #' @param counts Square matrix of sample counts, rows map class, columns reference class.
 #' @param map_areas Mapped area of each class (any unit).
 #' @param classes Class names.
@@ -109,6 +114,19 @@ area_estimate <- function(counts, map_areas, classes = seq_len(nrow(counts))) {
   A <- sum(N)
   W <- N / A
   ni <- rowSums(n)
+  # Unsampled strata drop out of every estimate; singletons have no variance term.
+  empty <- ni <= 0 & N > 0
+  if (any(empty)) {
+    warning("Map class(es) ", paste(classes[empty], collapse = ", "), " have mapped area but no ",
+            "reference samples; their area is left out of the estimates and their user's ",
+            "accuracy is NaN.", call. = FALSE)
+  }
+  single <- ni == 1
+  if (any(single)) {
+    warning("Map class(es) ", paste(classes[single], collapse = ", "), " have a single ",
+            "reference sample and no variance term, so the intervals are too narrow.",
+            call. = FALSE)
+  }
   f <- n / ifelse(ni > 0, ni, 1)
   f[ni <= 0, ] <- 0
   p <- W * f

@@ -6,10 +6,16 @@
 #' row is scaled to unit length with [to_unit()]. A `terra::SpatRaster` needs the `terra`
 #' package, which is suggested, not required.
 #'
+#' The automatic detection (`raw = NA`) looks only at the values, so it can be wrong: raw
+#' values that are all 0 or 1 (or all in \eqn{[-1, 1]}) are taken as already de-quantised,
+#' and de-quantised values that happen to be whole numbers above 1 are taken as raw. The
+#' storage type of `x` is not used. When the source is known, set `raw = TRUE` or
+#' `raw = FALSE` explicitly.
+#'
 #' @param x A `terra::SpatRaster`, a matrix or a data frame with one column per channel.
 #' @param raw `TRUE` for stored Int8 values, `FALSE` for de-quantised values, `NA` to decide
 #'   from the data (all finite values whole numbers in \eqn{[-128, 127]} and at least one
-#'   outside \eqn{[-1, 1]}).
+#'   outside \eqn{[-1, 1]}). Setting it explicitly is recommended.
 #' @return A numeric matrix of unit rows, `NaN` for nodata pixels, in the raster's cell
 #'   order (row by row from the top left).
 #' @examples

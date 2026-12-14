@@ -7,8 +7,12 @@
 #' fewest samples so far (Valavi et al. 2019). `random_folds()` deals a seeded permutation
 #' round-robin into `n_folds` folds.
 #'
-#' Both draw from [np_rng()] seeded with `c(seed, 1)` (blocks) or `c(seed, 0)` (random), the
-#' rule of the plugin family, so the folds equal the plugin's fold ids plus one.
+#' `block_folds()` stops when all samples fall in one block (a `block_size` larger than the extent
+#' of the samples), since nothing could be held out, and warns when fewer blocks than
+#' `n_folds` hold samples, since some folds are then empty.
+#'
+#' Both draw from [np_rng()] seeded with `c(seed, 1)` (blocks) or `c(seed, 0)` (random), so the
+#' folds equal the 0-based fold ids of a NumPy implementation plus one.
 #'
 #' @param xy Two-column matrix of projected coordinates.
 #' @param block_size Block side in the units of `xy`.
@@ -26,6 +30,16 @@
 block_folds <- function(xy, block_size, n_folds = 5, seed = 42) {
   bid <- block_ids(xy, block_size)
   nb <- if (length(bid)) max(bid) else 0L
+  # One block leaves nothing to hold out; fewer blocks than folds leave folds empty.
+  if (nb == 1L && n_folds > 1) {
+    stop("All samples fall in one block, so no fold can be held out; ",
+         "the block size exceeds the extent of the samples.", call. = FALSE)
+  }
+  if (nb > 1L && nb < n_folds) {
+    warning(sprintf(paste0("Only %d blocks hold samples for %d folds, so %d fold(s) are empty; ",
+                           "use a smaller block size or fewer folds."), nb, n_folds, n_folds - nb),
+            call. = FALSE)
+  }
   counts <- tabulate(bid, nbins = nb)
   g <- np_rng(c(seed, 1))
   ord <- g$permutation(nb) + 1
@@ -121,7 +135,7 @@ confusion_metrics <- function(y_true, y_pred, classes) {
 #' compares it with [random_folds()].
 #'
 #' @param X Numeric matrix of embeddings.
-#' @param y Class label per row.
+#' @param y Class label per row; a factor is used through its labels (`as.character()`).
 #' @param folds Fold id per row.
 #' @param method,... Classifier and its settings, passed to [fit_classifier()].
 #' @return The list of [confusion_metrics()] plus `fold_oa` (accuracy per fold) and `y_pred`.
@@ -133,6 +147,7 @@ confusion_metrics <- function(y_true, y_pred, classes) {
 cross_validate <- function(X, y, folds, method = c("knn", "prototype", "logistic"), ...) {
   method <- match.arg(method)
   X <- .as_rows(X)
+  if (is.factor(y)) y <- as.character(y)
   classes <- .sorted_classes(y)
   pred <- rep(NA, length(y))
   storage.mode(pred) <- storage.mode(y)

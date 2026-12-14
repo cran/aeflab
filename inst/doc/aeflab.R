@@ -85,5 +85,5 @@ summary(tr$endpoints[1:20])
 summary(tr$endpoints[21:100])
 
 ## -----------------------------------------------------------------------------
-aef_methods()[, c("number", "label", "reference")]
+aef_methods()[, c("number", "label", "reference", "implemented")]
 

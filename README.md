@@ -1,11 +1,10 @@
 # aeflab
 
 Analytics for annual satellite embedding fields, such as Google's AlphaEarth Foundations
-product, in base R. The package is the analytic core of the QGIS plugin
-[zero2earthembeddings](https://gitlab.com/geophilo1/zero2earthembeddings) and returns the
-same numbers as the plugin's NumPy code: its test suite checks the R functions against
-values written by the plugin itself, and its random draws come from a port of NumPy's
-default generator, so seeded clusters and cross-validation folds match as well.
+product, in base R. The test suite checks the R functions against reference values from
+an independent Python/NumPy implementation, and the random draws come from a port of
+NumPy's default generator, so seeded clusters and cross-validation folds match NumPy as
+well.
 
 Embeddings are passed as numeric matrices with one row per pixel and one column per channel.
 Only `stats` is imported; `terra` is optional for reading and writing rasters.
@@ -107,16 +106,16 @@ $$
 \hat{A}_j \pm 1.96\,A\,S(\hat{p}_{\cdot j}).
 $$
 
-`aef_methods()` returns all 21 equations of the plugin manual in LaTeX with their references.
+`aef_methods()` returns all 21 equations in LaTeX with their references; eq. 14 (random forest)
+is listed for completeness and flagged as not implemented in R.
 
-## Agreement with the plugin
+## Reference values
 
-`data-raw/make_golden.py` runs the plugin's `core/analytics` (pure NumPy) and writes the
+`data-raw/make_golden.py` runs an independent Python/NumPy implementation and writes the
 expected values to `tests/testthat/fixtures`. The tests compare against them: integer
 results (cluster labels, folds, block ids, chosen $k$, iteration counts) must be identical,
-and real-valued results agree to $10^{-6}$ or better (the plugin computes some products in
-single precision). Labels, folds and block ids are 1-based in R and 0-based in the plugin.
-The plugin's random forest (scikit-learn) is not part of the package.
+and real-valued results agree to $10^{-6}$ or better (the reference computes some products
+in single precision). Labels, folds and block ids are 1-based in R and 0-based in Python.
 
 ## Citation
 

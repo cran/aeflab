@@ -1,4 +1,4 @@
-test_that("area of applicability equals the plugin", {
+test_that("area of applicability equals the reference", {
   X <- fx("cls_X")
   m <- fit_aoa(X, (seq_len(nrow(X)) - 1) %% 5)
   g <- fxv("aoa_out")

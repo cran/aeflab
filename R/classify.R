@@ -25,7 +25,7 @@
 #'
 #' @param X Numeric matrix of training embeddings (scaled to unit length for `"knn"` and
 #'   `"prototype"`).
-#' @param y Class label per row.
+#' @param y Class label per row; a factor is used through its labels (`as.character()`).
 #' @param method One of `"knn"`, `"prototype"`, `"logistic"`.
 #' @param k Number of neighbours for `"knn"`.
 #' @param tau Softmax temperature for `"prototype"`.
@@ -43,6 +43,7 @@ fit_classifier <- function(X, y, method = c("knn", "prototype", "logistic"), k =
   method <- match.arg(method)
   A <- .as_rows(X)
   ok <- .finite_rows(A)
+  if (is.factor(y)) y <- as.character(y)
   y <- y[ok]
   A <- A[ok, , drop = FALSE]
   classes <- .sorted_classes(y)

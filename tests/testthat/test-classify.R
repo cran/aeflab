@@ -1,4 +1,4 @@
-test_that("classifier probabilities equal the plugin", {
+test_that("classifier probabilities equal the reference", {
   X <- fx("cls_X")
   y <- fxv("cls_y")
   Xt <- fx("cls_Xt")

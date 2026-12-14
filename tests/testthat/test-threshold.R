@@ -1,4 +1,4 @@
-test_that("thresholds equal the plugin's NumPy values", {
+test_that("thresholds equal the NumPy reference values", {
   v <- fxv("thr_values")
   g <- fxv("thr_out")
   expect_equal(otsu_threshold(v), g[1], tolerance = 1e-12)

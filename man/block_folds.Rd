@@ -37,8 +37,12 @@ fewest samples so far (Valavi et al. 2019). \code{random_folds()} deals a seeded
 round-robin into \code{n_folds} folds.
 }
 \details{
-Both draw from \code{\link[=np_rng]{np_rng()}} seeded with \code{c(seed, 1)} (blocks) or \code{c(seed, 0)} (random), the
-rule of the plugin family, so the folds equal the plugin's fold ids plus one.
+\code{block_folds()} stops when all samples fall in one block (a \code{block_size} larger than the extent
+of the samples), since nothing could be held out, and warns when fewer blocks than
+\code{n_folds} hold samples, since some folds are then empty.
+
+Both draw from \code{\link[=np_rng]{np_rng()}} seeded with \code{c(seed, 1)} (blocks) or \code{c(seed, 0)} (random), so the
+folds equal the 0-based fold ids of a NumPy implementation plus one.
 }
 \examples{
 xy <- cbind(stats::runif(50, 0, 3000), stats::runif(50, 0, 3000))

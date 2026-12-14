@@ -1,4 +1,4 @@
-test_that("change trajectory equals the plugin", {
+test_that("change trajectory equals the reference", {
   S <- lapply(0:3, function(t) fx(paste0("chg_stack", t)))
   tr <- change_trajectory(S)
   expect_equal(tr$total, fxv("chg_total"), tolerance = 1e-6)
@@ -28,7 +28,7 @@ test_that("change hand values of smoke_analytics.py", {
   expect_error(change_trajectory(list(x)), "two years")
 })
 
-test_that("polygon embedding and coherence equal the plugin", {
+test_that("polygon embedding and coherence equal the reference", {
   X <- fx("sim_X")
   y <- fxv("sim_y")
   mr <- mean_resultant(X[y == 2, ])

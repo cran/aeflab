@@ -1,15 +1,19 @@
 #' Method registry
 #'
 #' The methods of the package with a short label, the plain-text formula, the formula in
-#' LaTeX (KaTeX-compatible, as typeset in the plugin manual and reports, with the same
-#' equation numbers) and the reference keys. The table is shared with the QGIS plugin
-#' zero2earthembeddings.
+#' LaTeX (KaTeX-compatible, with stable equation numbers) and the reference keys.
+#'
+#' The registry is shared with the 'Python' reference implementation, so it also lists
+#' eq. 14 (random forest), which has no function in this package; the `implemented` column
+#' is `FALSE` for it.
 #'
 #' @return A data frame with columns `number`, `key`, `label`, `formula`, `latex`,
-#'   `reference` and `outputs`, ordered by equation number.
+#'   `reference`, `outputs` and `implemented` (`TRUE` when the package has a function for
+#'   the method), ordered by equation number.
 #' @examples
 #' m <- aef_methods()
 #' m[m$key == "aoa", c("label", "reference")]
+#' m[!m$implemented, c("number", "label")]
 #' cat(m$latex[m$key == "olofsson"])
 #' @export
 aef_methods <- function() {
@@ -82,5 +86,6 @@ aef_methods <- function() {
     as.data.frame(stats::setNames(r, c("number", "key", "label", "formula", "latex", "reference",
                                        "outputs")), stringsAsFactors = FALSE)
   })), stringsAsFactors = FALSE)
+  out$implemented <- out$key != "rf"
   out[order(out$number), , drop = FALSE]
 }

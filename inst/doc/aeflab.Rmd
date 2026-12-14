@@ -113,7 +113,7 @@ round(purity, 2)
 ```
 
 The random draws come from `np_rng()`, a port of NumPy's default generator, so the labels are
-those the QGIS plugin returns for the same seed.
+those a NumPy implementation returns for the same seed.
 
 ## Classification and the optimism of random cross-validation
 
@@ -203,11 +203,12 @@ summary(tr$endpoints[21:100])
 
 ## Equations
 
-`aef_methods()` lists every method with its formula in LaTeX and its references, numbered as
-in the plugin manual.
+`aef_methods()` lists every method with its formula in LaTeX and its references, with stable
+equation numbers. Equation 14 (random forest) belongs to the shared registry but has no
+function in this package, so its `implemented` entry is `FALSE`.
 
 ```{r}
-aef_methods()[, c("number", "label", "reference")]
+aef_methods()[, c("number", "label", "reference", "implemented")]
 ```
 
 ## References

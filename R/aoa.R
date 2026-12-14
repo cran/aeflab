@@ -9,6 +9,11 @@
 #' quantiles, the rule of `CAST`'s `.di_threshold`; the area of applicability is
 #' \eqn{\mathrm{DI} \le} threshold.
 #'
+#' The threshold comes from the training data alone. With few labels sitting in a few
+#' spatial clusters, even the training DI against other folds is large, so the threshold is
+#' lenient and much of an unseen class can fall inside the area of applicability. Treat the
+#' mask as a statement about support, map the DI itself and check it with a reference sample.
+#'
 #' @param X_train Numeric matrix of training embeddings (scaled to unit length here).
 #' @param folds Fold id per training row.
 #' @return `fit_aoa()`: an object of class `aef_aoa` with `train`, `mean_pairwise`,

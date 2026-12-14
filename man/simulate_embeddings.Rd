@@ -30,23 +30,25 @@ simulate_embeddings(
 
 \item{patches}{Number of spatial patches per class.}
 
-\item{seed}{Seed passed to \code{\link[=set.seed]{set.seed()}}; \code{NULL} keeps the current stream.}
+\item{seed}{Seed passed to \code{\link[=set.seed]{set.seed()}} for this call only; \code{NULL} draws from (and
+advances) the current stream.}
 }
 \value{
 A list with \code{X} (unit rows), \code{y} (integer class 1 to \code{n_classes}), \code{patch}
 (patch id), \code{xy} (coordinates in metres) and \code{prototypes}.
 }
 \description{
-Generates unit vectors around random class prototypes, the planted model of the
-plugin's demo cube: prototypes \eqn{\boldsymbol{\mu}_c} are random unit vectors in
-\eqn{\mathbb{R}^d}, and a sample of class \eqn{c} in patch \eqn{g} is
+Generates unit vectors around random class prototypes in a planted model: prototypes
+\eqn{\boldsymbol{\mu}_c} are random unit vectors in \eqn{\mathbb{R}^d}, and a sample of
+class \eqn{c} in patch \eqn{g} is
 \eqn{\hat{\mathbf{x}} = \mathrm{normalise}(\boldsymbol{\mu}_c + \tau \mathbf{b}_g + \sigma \mathbf{z})}
 with \eqn{\mathbf{b}_g, \mathbf{z} \sim N(\mathbf{0}, \mathbf{I}/d)}. Samples sit in
 spatial patches, so nearby samples share a class and the patch offset
 \eqn{\mathbf{b}_g}: they resemble each other more than distant samples of the same class,
 as in real maps.
 The output is synthetic and is not AlphaEarth data. It uses R's own generator
-(\code{\link[=set.seed]{set.seed()}}), not \code{\link[=np_rng]{np_rng()}}.
+(\code{\link[=set.seed]{set.seed()}}), not \code{\link[=np_rng]{np_rng()}}. A \code{seed} is local to the call: the global random stream
+is restored on exit, so code after the call draws as if it had not run.
 }
 \examples{
 s <- simulate_embeddings(20, 3, seed = 1)

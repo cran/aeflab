@@ -27,6 +27,12 @@ sample counts \eqn{n_{ij}} (rows: map class, columns: reference class), mapped a
 with 95 per cent intervals \eqn{\pm 1.96\,S} (times \eqn{A} for areas). Overall, user's
 and producer's accuracies and their intervals follow eqs. 1 to 7 of the paper.
 }
+\details{
+Every map class needs reference samples. A class with mapped area but no samples drops
+out of the estimates (the areas then sum to less than the mapped total) and a class with a
+single sample contributes no variance, so its intervals are too narrow; both give a
+warning.
+}
 \examples{
 r <- area_estimate(matrix(c(45, 5, 5, 45), 2, byrow = TRUE), c(200, 800), c("a", "b"))
 r$area

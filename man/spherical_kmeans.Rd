@@ -33,7 +33,7 @@ squared chordal distance. The best of \code{n_init} runs (lowest \eqn{J}) is ret
 }
 \details{
 The random draws come from \code{\link[=np_rng]{np_rng()}}, so for the same \code{X}, \code{k} and \code{seed} the labels
-equal those of the plugin (shifted to start at 1). An emptied cluster keeps its previous
+equal those of a NumPy implementation (shifted to start at 1). An emptied cluster keeps its previous
 centre.
 }
 \examples{

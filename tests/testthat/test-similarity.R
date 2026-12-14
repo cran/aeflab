@@ -1,4 +1,4 @@
-test_that("similarity scores equal the plugin in all three modes", {
+test_that("similarity scores equal the reference in all three modes", {
   X <- fx("sim_X")
   y <- fxv("sim_y")
   pos <- X[y == 0, , drop = FALSE][1:5, ]

@@ -1,4 +1,4 @@
-# Golden values written by data-raw/make_golden.py from the plugin's NumPy analytics.
+# Golden values written by data-raw/make_golden.py from the reference NumPy implementation.
 fx <- function(name) {
   m <- as.matrix(utils::read.table(testthat::test_path("fixtures", paste0(name, ".txt"))))
   dimnames(m) <- NULL

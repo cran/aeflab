@@ -1,4 +1,4 @@
-test_that("folds are identical to the plugin family kit (smoke_analytics.py)", {
+test_that("folds are identical to the NumPy reference", {
   # gxy = default_rng(3).uniform(0, 5000, (60, 2)) + [512000, 4251000]
   gxy <- matrix(np_rng(3)$uniform(120, 0, 5000), ncol = 2, byrow = TRUE)
   gxy <- sweep(gxy, 2, c(512000, 4251000), "+")
@@ -12,7 +12,7 @@ test_that("folds are identical to the plugin family kit (smoke_analytics.py)", {
   expect_identical(random_folds(60, 5, 42), as.integer(kit_random) + 1L)
 })
 
-test_that("block ids and folds equal the plugin on a second layout", {
+test_that("block ids and folds equal the reference on a second layout", {
   xy <- fx("val_xy")
   expect_identical(block_ids(xy, 1000), as.integer(fxv("val_blockids")) + 1L)
   expect_identical(block_folds(xy, 1000, 4, 42), as.integer(fxv("val_blockfolds")) + 1L)
@@ -46,7 +46,7 @@ test_that("Pontius and Millones hand example", {
   expect_equal(unname(r$users["1"]), 25 / 35)
 })
 
-test_that("cross-validation equals the plugin", {
+test_that("cross-validation equals the reference", {
   X <- fx("cls_X")
   y <- fxv("cls_y")
   folds <- block_folds(fx("val_xy"), 1000, 4, 42)
@@ -64,4 +64,46 @@ test_that("block CV is translation invariant on spatially patchy samples", {
   expect_true(oab < 1 && oar < 1)
   expect_identical(cross_validate(s$X, s$y, block_folds(s$xy + 1e5, 500, 5, 42), "knn", k = 5)$oa,
                    oab)
+})
+
+test_that("block folds stop for one block and warn for fewer blocks than folds", {
+  xy <- cbind(c(0, 100, 200, 1500, 1600, 3100), c(0, 50, 80, 20, 90, 40))
+  expect_error(block_folds(xy, 1e4, 5), "one block")
+  expect_warning(f <- block_folds(xy, 1000, 5), "Only 3 blocks hold samples for 5 folds")
+  expect_identical(length(unique(f)), 3L)
+  expect_no_warning(block_folds(xy, 1000, 3))
+})
+
+test_that("factor labels give the same cross-validation as character labels", {
+  X <- fx("cls_X")
+  y <- fxv("cls_y")
+  folds <- block_folds(fx("val_xy"), 1000, 4, 42)
+  yc <- paste0("c", y)
+  cv_c <- cross_validate(X, yc, folds, "knn", k = 5)
+  cv_f <- cross_validate(X, factor(yc), folds, "knn", k = 5)
+  expect_false(is.nan(cv_f$oa))
+  expect_identical(cv_f$oa, cv_c$oa)
+  expect_identical(cv_f$y_pred, cv_c$y_pred)
+  expect_identical(predict(fit_classifier(X, factor(yc), "prototype"), X[1:3, ]),
+                   predict(fit_classifier(X, yc, "prototype"), X[1:3, ]))
+})
+
+test_that("simulate_embeddings() with a seed leaves the global stream alone", {
+  set.seed(1)
+  a <- stats::runif(3)
+  set.seed(1)
+  s1 <- simulate_embeddings(5, 2, d = 8, seed = 3)
+  b <- stats::runif(3)
+  expect_identical(a, b)
+  expect_identical(simulate_embeddings(5, 2, d = 8, seed = 3), s1)
+  # a fresh session without a stream keeps none
+  old <- get(".Random.seed", envir = globalenv())
+  rm(".Random.seed", envir = globalenv())
+  simulate_embeddings(5, 2, d = 8, seed = 3)
+  expect_false(exists(".Random.seed", envir = globalenv(), inherits = FALSE))
+  assign(".Random.seed", old, envir = globalenv())
+  # without a seed the stream advances as before
+  set.seed(1)
+  simulate_embeddings(5, 2, d = 8)
+  expect_false(identical(stats::runif(3), a))
 })

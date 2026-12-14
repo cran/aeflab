@@ -11,7 +11,7 @@ embedding_matrix(x, raw = NA)
 
 \item{raw}{\code{TRUE} for stored Int8 values, \code{FALSE} for de-quantised values, \code{NA} to decide
 from the data (all finite values whole numbers in \eqn{[-128, 127]} and at least one
-outside \eqn{[-1, 1]}).}
+outside \eqn{[-1, 1]}). Setting it explicitly is recommended.}
 }
 \value{
 A numeric matrix of unit rows, \code{NaN} for nodata pixels, in the raster's cell
@@ -23,6 +23,13 @@ data frame) into the pixel-by-channel matrix the analytics expect. Raw Int8 valu
 (detected from the value range, or forced with \code{raw = TRUE}) are de-quantised and every
 row is scaled to unit length with \code{\link[=to_unit]{to_unit()}}. A \code{terra::SpatRaster} needs the \code{terra}
 package, which is suggested, not required.
+}
+\details{
+The automatic detection (\code{raw = NA}) looks only at the values, so it can be wrong: raw
+values that are all 0 or 1 (or all in \eqn{[-1, 1]}) are taken as already de-quantised,
+and de-quantised values that happen to be whole numbers above 1 are taken as raw. The
+storage type of \code{x} is not used. When the source is known, set \code{raw = TRUE} or
+\code{raw = FALSE} explicitly.
 }
 \examples{
 q <- matrix(c(10L, -20L, 30L, -128L, 5L, 5L), nrow = 2, byrow = TRUE)

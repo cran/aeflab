@@ -46,6 +46,12 @@ threshold is \eqn{\min(Q_3 + 1.5\,\mathrm{IQR}, \max_i \mathrm{DI}_i)} with type
 quantiles, the rule of \code{CAST}'s \code{.di_threshold}; the area of applicability is
 \eqn{\mathrm{DI} \le} threshold.
 }
+\details{
+The threshold comes from the training data alone. With few labels sitting in a few
+spatial clusters, even the training DI against other folds is large, so the threshold is
+lenient and much of an unseen class can fall inside the area of applicability. Treat the
+mask as a statement about support, map the DI itself and check it with a reference sample.
+}
 \examples{
 Tr <- normalise_rows(matrix(stats::rnorm(400), ncol = 10))
 m <- fit_aoa(Tr, rep(1:5, 8))

@@ -8,16 +8,21 @@ aef_methods()
 }
 \value{
 A data frame with columns \code{number}, \code{key}, \code{label}, \code{formula}, \code{latex},
-\code{reference} and \code{outputs}, ordered by equation number.
+\code{reference}, \code{outputs} and \code{implemented} (\code{TRUE} when the package has a function for
+the method), ordered by equation number.
 }
 \description{
 The methods of the package with a short label, the plain-text formula, the formula in
-LaTeX (KaTeX-compatible, as typeset in the plugin manual and reports, with the same
-equation numbers) and the reference keys. The table is shared with the QGIS plugin
-zero2earthembeddings.
+LaTeX (KaTeX-compatible, with stable equation numbers) and the reference keys.
+}
+\details{
+The registry is shared with the 'Python' reference implementation, so it also lists
+eq. 14 (random forest), which has no function in this package; the \code{implemented} column
+is \code{FALSE} for it.
 }
 \examples{
 m <- aef_methods()
 m[m$key == "aoa", c("label", "reference")]
+m[!m$implemented, c("number", "label")]
 cat(m$latex[m$key == "olofsson"])
 }

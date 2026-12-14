@@ -1,4 +1,4 @@
-# Bit-exact port of the NumPy random generator used by the plugin:
+# Bit-exact port of the NumPy default random generator:
 # numpy.random.default_rng(seed) = Generator(PCG64(SeedSequence(seed))).
 # Only the draws the analytics need are ported: raw 64/32-bit outputs, doubles in [0, 1),
 # bounded integers (Lemire's method), permutations (Fisher-Yates with masked rejection),
@@ -125,10 +125,10 @@
 #' NumPy-compatible random generator
 #'
 #' Creates a generator that reproduces, draw for draw, the stream of
-#' `numpy.random.default_rng(seed)` (PCG64 seeded through `SeedSequence`). The plugin's
-#' k-means++ seeding, cross-validation folds and silhouette subsamples are drawn from that
-#' stream, so this port lets the R functions return the same labels and folds as the
-#' plugin for the same seed. It is written in base R with exact integer arithmetic held in
+#' `numpy.random.default_rng(seed)` (PCG64 seeded through `SeedSequence`). The package's
+#' k-means++ seeding, cross-validation folds and silhouette subsamples are drawn from it,
+#' so the R functions return the same labels and folds as a NumPy implementation for the
+#' same seed. It is written in base R with exact integer arithmetic held in
 #' doubles; it is slow compared with R's own generators and is meant for the small number
 #' of draws these analytics need.
 #'

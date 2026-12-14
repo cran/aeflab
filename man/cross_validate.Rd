@@ -9,7 +9,7 @@ cross_validate(X, y, folds, method = c("knn", "prototype", "logistic"), ...)
 \arguments{
 \item{X}{Numeric matrix of embeddings.}
 
-\item{y}{Class label per row.}
+\item{y}{Class label per row; a factor is used through its labels (\code{as.character()}).}
 
 \item{folds}{Fold id per row.}
 

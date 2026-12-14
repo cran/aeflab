@@ -454,8 +454,8 @@ are labelled afterwards.</p>
 <span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="co">#&gt;    1    2    3    4    5    6    7    8    9   10 </span></span>
 <span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="co">#&gt; 1.00 1.00 1.00 1.00 1.00 1.00 0.53 1.00 1.00 1.00</span></span></code></pre></div>
 <p>The random draws come from <code>np_rng()</code>, a port of NumPy’s
-default generator, so the labels are those the QGIS plugin returns for
-the same seed.</p>
+default generator, so the labels are those a NumPy implementation
+returns for the same seed.</p>
 </div>
 <div id="classification-and-the-optimism-of-random-cross-validation" class="section level2">
 <h2>Classification and the optimism of random cross-validation</h2>
@@ -561,13 +561,16 @@ class in the third year.</p>
 <span id="cb12-13"><a href="#cb12-13" tabindex="-1"></a><span class="co">#&gt;  0.7400  0.8181  0.8676  0.8748  0.9393  1.0224</span></span>
 <span id="cb12-14"><a href="#cb12-14" tabindex="-1"></a><span class="fu">summary</span>(tr<span class="sc">$</span>endpoints[<span class="dv">21</span><span class="sc">:</span><span class="dv">100</span>])</span>
 <span id="cb12-15"><a href="#cb12-15" tabindex="-1"></a><span class="co">#&gt;     Min.  1st Qu.   Median     Mean  3rd Qu.     Max. </span></span>
-<span id="cb12-16"><a href="#cb12-16" tabindex="-1"></a><span class="co">#&gt; 0.006828 0.010470 0.011846 0.012178 0.013671 0.018226</span></span></code></pre></div>
+<span id="cb12-16"><a href="#cb12-16" tabindex="-1"></a><span class="co">#&gt; 0.008889 0.010651 0.011788 0.012372 0.013906 0.018554</span></span></code></pre></div>
 </div>
 <div id="equations" class="section level2">
 <h2>Equations</h2>
 <p><code>aef_methods()</code> lists every method with its formula in
-LaTeX and its references, numbered as in the plugin manual.</p>
-<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="fu">aef_methods</span>()[, <span class="fu">c</span>(<span class="st">&quot;number&quot;</span>, <span class="st">&quot;label&quot;</span>, <span class="st">&quot;reference&quot;</span>)]</span>
+LaTeX and its references, with stable equation numbers. Equation 14
+(random forest) belongs to the shared registry but has no function in
+this package, so its <code>implemented</code> entry is
+<code>FALSE</code>.</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="fu">aef_methods</span>()[, <span class="fu">c</span>(<span class="st">&quot;number&quot;</span>, <span class="st">&quot;label&quot;</span>, <span class="st">&quot;reference&quot;</span>, <span class="st">&quot;implemented&quot;</span>)]</span>
 <span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a><span class="co">#&gt;    number                                label</span></span>
 <span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a><span class="co">#&gt; 1       1                      De-quantisation</span></span>
 <span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a><span class="co">#&gt; 2       2                 PCA colour composite</span></span>
@@ -590,28 +593,28 @@ LaTeX and its references, numbered as in the plugin manual.</p>
 <span id="cb13-21"><a href="#cb13-21" tabindex="-1"></a><span class="co">#&gt; 19     19                      Change distance</span></span>
 <span id="cb13-22"><a href="#cb13-22" tabindex="-1"></a><span class="co">#&gt; 20     20                    Polygon embedding</span></span>
 <span id="cb13-23"><a href="#cb13-23" tabindex="-1"></a><span class="co">#&gt; 21     21   Sample size for a target precision</span></span>
-<span id="cb13-24"><a href="#cb13-24" tabindex="-1"></a><span class="co">#&gt;                                            reference</span></span>
-<span id="cb13-25"><a href="#cb13-25" tabindex="-1"></a><span class="co">#&gt; 1                     Google 2026; Brown et al. 2025</span></span>
-<span id="cb13-26"><a href="#cb13-26" tabindex="-1"></a><span class="co">#&gt; 2                                      Jolliffe 2002</span></span>
-<span id="cb13-27"><a href="#cb13-27" tabindex="-1"></a><span class="co">#&gt; 3                                  Brown et al. 2025</span></span>
-<span id="cb13-28"><a href="#cb13-28" tabindex="-1"></a><span class="co">#&gt; 4                                  Brown et al. 2025</span></span>
-<span id="cb13-29"><a href="#cb13-29" tabindex="-1"></a><span class="co">#&gt; 5                                  Brown et al. 2025</span></span>
-<span id="cb13-30"><a href="#cb13-30" tabindex="-1"></a><span class="co">#&gt; 6                                          Otsu 1979</span></span>
-<span id="cb13-31"><a href="#cb13-31" tabindex="-1"></a><span class="co">#&gt; 7                                   Leys et al. 2013</span></span>
-<span id="cb13-32"><a href="#cb13-32" tabindex="-1"></a><span class="co">#&gt; 8  Dhillon &amp; Modha 2001; Arthur &amp; Vassilvitskii 2007</span></span>
-<span id="cb13-33"><a href="#cb13-33" tabindex="-1"></a><span class="co">#&gt; 9                                     Rousseeuw 1987</span></span>
-<span id="cb13-34"><a href="#cb13-34" tabindex="-1"></a><span class="co">#&gt; 10   Calinski &amp; Harabasz 1974; Davies &amp; Bouldin 1979</span></span>
-<span id="cb13-35"><a href="#cb13-35" tabindex="-1"></a><span class="co">#&gt; 11                                 Cover &amp; Hart 1967</span></span>
-<span id="cb13-36"><a href="#cb13-36" tabindex="-1"></a><span class="co">#&gt; 12                                 Brown et al. 2025</span></span>
-<span id="cb13-37"><a href="#cb13-37" tabindex="-1"></a><span class="co">#&gt; 13                                       Bishop 2006</span></span>
-<span id="cb13-38"><a href="#cb13-38" tabindex="-1"></a><span class="co">#&gt; 14                                      Breiman 2001</span></span>
-<span id="cb13-39"><a href="#cb13-39" tabindex="-1"></a><span class="co">#&gt; 15           Roberts et al. 2017; Valavi et al. 2019</span></span>
-<span id="cb13-40"><a href="#cb13-40" tabindex="-1"></a><span class="co">#&gt; 16                           Pontius &amp; Millones 2011</span></span>
-<span id="cb13-41"><a href="#cb13-41" tabindex="-1"></a><span class="co">#&gt; 17                              Meyer &amp; Pebesma 2021</span></span>
-<span id="cb13-42"><a href="#cb13-42" tabindex="-1"></a><span class="co">#&gt; 18                              Olofsson et al. 2014</span></span>
-<span id="cb13-43"><a href="#cb13-43" tabindex="-1"></a><span class="co">#&gt; 19                                 Brown et al. 2025</span></span>
-<span id="cb13-44"><a href="#cb13-44" tabindex="-1"></a><span class="co">#&gt; 20                                Mardia &amp; Jupp 2000</span></span>
-<span id="cb13-45"><a href="#cb13-45" tabindex="-1"></a><span class="co">#&gt; 21                              Olofsson et al. 2014</span></span></code></pre></div>
+<span id="cb13-24"><a href="#cb13-24" tabindex="-1"></a><span class="co">#&gt;                                            reference implemented</span></span>
+<span id="cb13-25"><a href="#cb13-25" tabindex="-1"></a><span class="co">#&gt; 1                     Google 2026; Brown et al. 2025        TRUE</span></span>
+<span id="cb13-26"><a href="#cb13-26" tabindex="-1"></a><span class="co">#&gt; 2                                      Jolliffe 2002        TRUE</span></span>
+<span id="cb13-27"><a href="#cb13-27" tabindex="-1"></a><span class="co">#&gt; 3                                  Brown et al. 2025        TRUE</span></span>
+<span id="cb13-28"><a href="#cb13-28" tabindex="-1"></a><span class="co">#&gt; 4                                  Brown et al. 2025        TRUE</span></span>
+<span id="cb13-29"><a href="#cb13-29" tabindex="-1"></a><span class="co">#&gt; 5                                  Brown et al. 2025        TRUE</span></span>
+<span id="cb13-30"><a href="#cb13-30" tabindex="-1"></a><span class="co">#&gt; 6                                          Otsu 1979        TRUE</span></span>
+<span id="cb13-31"><a href="#cb13-31" tabindex="-1"></a><span class="co">#&gt; 7                                   Leys et al. 2013        TRUE</span></span>
+<span id="cb13-32"><a href="#cb13-32" tabindex="-1"></a><span class="co">#&gt; 8  Dhillon &amp; Modha 2001; Arthur &amp; Vassilvitskii 2007        TRUE</span></span>
+<span id="cb13-33"><a href="#cb13-33" tabindex="-1"></a><span class="co">#&gt; 9                                     Rousseeuw 1987        TRUE</span></span>
+<span id="cb13-34"><a href="#cb13-34" tabindex="-1"></a><span class="co">#&gt; 10   Calinski &amp; Harabasz 1974; Davies &amp; Bouldin 1979        TRUE</span></span>
+<span id="cb13-35"><a href="#cb13-35" tabindex="-1"></a><span class="co">#&gt; 11                                 Cover &amp; Hart 1967        TRUE</span></span>
+<span id="cb13-36"><a href="#cb13-36" tabindex="-1"></a><span class="co">#&gt; 12                                 Brown et al. 2025        TRUE</span></span>
+<span id="cb13-37"><a href="#cb13-37" tabindex="-1"></a><span class="co">#&gt; 13                                       Bishop 2006        TRUE</span></span>
+<span id="cb13-38"><a href="#cb13-38" tabindex="-1"></a><span class="co">#&gt; 14                                      Breiman 2001       FALSE</span></span>
+<span id="cb13-39"><a href="#cb13-39" tabindex="-1"></a><span class="co">#&gt; 15           Roberts et al. 2017; Valavi et al. 2019        TRUE</span></span>
+<span id="cb13-40"><a href="#cb13-40" tabindex="-1"></a><span class="co">#&gt; 16                           Pontius &amp; Millones 2011        TRUE</span></span>
+<span id="cb13-41"><a href="#cb13-41" tabindex="-1"></a><span class="co">#&gt; 17                              Meyer &amp; Pebesma 2021        TRUE</span></span>
+<span id="cb13-42"><a href="#cb13-42" tabindex="-1"></a><span class="co">#&gt; 18                              Olofsson et al. 2014        TRUE</span></span>
+<span id="cb13-43"><a href="#cb13-43" tabindex="-1"></a><span class="co">#&gt; 19                                 Brown et al. 2025        TRUE</span></span>
+<span id="cb13-44"><a href="#cb13-44" tabindex="-1"></a><span class="co">#&gt; 20                                Mardia &amp; Jupp 2000        TRUE</span></span>
+<span id="cb13-45"><a href="#cb13-45" tabindex="-1"></a><span class="co">#&gt; 21                              Olofsson et al. 2014        TRUE</span></span></code></pre></div>
 </div>
 <div id="references" class="section level2">
 <h2>References</h2>

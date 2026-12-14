@@ -19,7 +19,7 @@ fit_classifier(
 \item{X}{Numeric matrix of training embeddings (scaled to unit length for \code{"knn"} and
 \code{"prototype"}).}
 
-\item{y}{Class label per row.}
+\item{y}{Class label per row; a factor is used through its labels (\code{as.character()}).}
 
 \item{method}{One of \code{"knn"}, \code{"prototype"}, \code{"logistic"}.}
 

@@ -1,4 +1,4 @@
-test_that("spherical k-means reproduces the plugin's labels for the same seed", {
+test_that("spherical k-means reproduces the reference labels for the same seed", {
   X <- fx("clu_X")
   fit <- spherical_kmeans(X, 4, seed = 42, n_init = 4)
   expect_identical(fit$labels, as.integer(fxv("clu_labels")) + 1L)
@@ -25,7 +25,7 @@ test_that("objective never increases and assignment is consistent", {
   expect_error(spherical_kmeans(X[1:3, ], 4), "between 1")
 })
 
-test_that("validity indices equal the plugin", {
+test_that("validity indices equal the reference", {
   X <- fx("clu_X")
   yc <- rep(0:3, each = 60)
   g <- fxv("clu_indices")
@@ -34,7 +34,7 @@ test_that("validity indices equal the plugin", {
   expect_equal(davies_bouldin(X, yc), g[3], tolerance = 1e-6)
 })
 
-test_that("select_k equals the plugin, with and without a silhouette subsample", {
+test_that("select_k equals the reference, with and without a silhouette subsample", {
   X <- fx("clu_X")
   sk <- select_k(X, 2, 6, seed = 42, n_init = 2)
   g <- fx("clu_selk")

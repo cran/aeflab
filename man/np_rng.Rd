@@ -15,10 +15,10 @@ An environment holding the generator state and its methods.
 }
 \description{
 Creates a generator that reproduces, draw for draw, the stream of
-\code{numpy.random.default_rng(seed)} (PCG64 seeded through \code{SeedSequence}). The plugin's
-k-means++ seeding, cross-validation folds and silhouette subsamples are drawn from that
-stream, so this port lets the R functions return the same labels and folds as the
-plugin for the same seed. It is written in base R with exact integer arithmetic held in
+\code{numpy.random.default_rng(seed)} (PCG64 seeded through \code{SeedSequence}). The package's
+k-means++ seeding, cross-validation folds and silhouette subsamples are drawn from it,
+so the R functions return the same labels and folds as a NumPy implementation for the
+same seed. It is written in base R with exact integer arithmetic held in
 doubles; it is slow compared with R's own generators and is meant for the small number
 of draws these analytics need.
 }

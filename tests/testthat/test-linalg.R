@@ -1,4 +1,4 @@
-test_that("PCA equals the plugin's NumPy result, signs included", {
+test_that("PCA equals the NumPy reference, signs included", {
   X <- fx("pca_X")
   p <- pca_embeddings(X)
   expect_equal(p$mean, fxv("pca_mean"), tolerance = 1e-12)

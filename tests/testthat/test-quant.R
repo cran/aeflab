@@ -1,4 +1,4 @@
-# smoke_quant.py of the plugin, plus golden values from its NumPy code.
+# Bucket readme values, plus golden values from the NumPy reference.
 test_that("de-quantisation follows the bucket readme", {
   expect_equal(dequantise(127L), (127 / 127.5)^2, tolerance = 1e-15)
   expect_equal(dequantise(-127L), -(127 / 127.5)^2, tolerance = 1e-15)
@@ -8,7 +8,7 @@ test_that("de-quantisation follows the bucket readme", {
   gold <- fxv("quant_dequant")
   got <- dequantise(-128:127)
   expect_true(is.nan(got[1]))
-  # the plugin stores float32, so agreement is to single precision
+  # the reference stores float32, so agreement is to single precision
   expect_equal(got[-1], gold[-1], tolerance = 1e-7)
 })
 
